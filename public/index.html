@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FDB813">
+    <meta name="description" content="Ligdichat - Application de chat en temps réel">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ligdichat">
+    
+    <title>Ligdichat - Chat en temps réel</title>
+    
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-512.png">
+    
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+
+
+
+<body>
+    <!-- Page de connexion/inscription -->
+    <div id="auth-page" class="page active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-comments"></i>
+                    <h1>Ligdichat</h1>
+                </div>
+                <p class="tagline">Connectez-vous et chattez en temps réel</p>
+            </div>
+
+            <!-- Formulaire de connexion -->
+            <div id="login-form" class="auth-form active">
+                <h2>Connexion</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Mot de passe</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </button>
+                </form>
+                <p class="switch-auth">
+                    Pas encore de compte ? <a href="#" id="show-register">S'inscrire</a>
+                </p>
+            </div>
+
+            <!-- Formulaire d'inscription -->
+            <div id="register-form" class="auth-form">
+                <h2>Inscription</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="register-username">Nom d'utilisateur</label>
+                        <input type="text" id="register-username" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Mot de passe</label>
+                        <input type="password" id="register-password" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> S'inscrire
+                    </button>
+                </form>
+                <p class="switch-auth">
+                    Déjà un compte ? <a href="#" id="show-login">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+<!-- Menu du chat -->
+<div id="chat-menu" class="popup" style="display:none; position:absolute; top:50px; right:10px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.2); border-radius:8px; z-index:1000; padding:10px;">
+    <button class="popup-option" id="view-files"><i class="fas fa-folder-open"></i> Voir fichiers</button>
+    <button class="popup-option" id="open-contacts"><i class="fas fa-user-friends"></i> Contacts</button>
+    <button class="popup-option" id="help"><i class="fas fa-question-circle"></i> Aide</button>
+    <button class="popup-option" id="settings"><i class="fas fa-cog"></i> Réglages</button>
+</div>
+
+
+
+    <!-- Page principale (après connexion) -->
+    <div id="main-page" class="page">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-left">
+                <div class="user-info">
+                    <img src="/uploads/avatars/default.png" alt="Avatar" id="user-avatar" class="avatar">
+                    <div>
+                        <p class="greeting">Bonjour,</p>
+                        <p class="username" id="user-name">Utilisateur</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" id="notifications-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notif-badge">0</span>
+                </button>
+                <button class="icon-btn" id="settings-btn">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="icon-btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Bannière d'accueil -->
+        <div class="welcome-banner">
+            <div class="banner-content">
+                <h2>Bienvenue sur Ligdichat !</h2>
+                <p>Chattez avec vos amis en temps réel</p>
+                <button class="btn btn-dark" id="new-chat-btn">
+                    <i class="fas fa-plus"></i> Nouvelle conversation
+                </button>
+            </div>
+            <div class="banner-image">
+                <i class="fas fa-users fa-5x"></i>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="quick-actions">
+            <div class="action-card card-orange">
+                <i class="fas fa-comments fa-3x"></i>
+                <h3>Démarrer une conversation</h3>
+                <p>Chattez avec vos contacts</p>
+                <button class="btn btn-dark" id="start-chat-btn">Commencer</button>
+            </div>
+            <!-- === GÉRER LES FICHIERS === -->
+<div class="action-card card-blue">
+  <i class="fas fa-folder fa-3x"></i>
+  <h3>Gérer les fichiers</h3>
+  <p>Fichiers envoyés et reçus</p>
+  <button class="btn btn-dark" id="files-btn">Voir</button>
+</div>
+
+        </div>
+
+        <!-- Liste des conversations -->
+        <div class="conversations-section">
+            <h3 class="section-title">
+                <i class="fas fa-inbox"></i> Mes conversations
+            </h3>
+            <div id="conversations-list" class="conversations-list">
+                <!-- Les conversations seront ajoutées dynamiquement -->
+            </div>
+        </div>
+
+        <!-- Navigation inférieure -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Accueil</span>
+            </button>
+            <button class="nav-item" data-page="contacts">
+                <i class="fas fa-user-friends"></i>
+                <span>Contacts</span>
+            </button>
+            <button class="nav-item" data-page="help">
+                <i class="fas fa-question-circle"></i>
+                <span>Aide</span>
+            </button>
+            <button class="nav-item" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span>Réglages</span>
+            </button>
+        </nav>
+    </div>
+<!-- Page de chat -->
+<div id="chat-page" class="page">
+    <header class="chat-header" style="position: relative;">
+        <button class="icon-btn" id="back-btn">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+
+        <div class="chat-user-info">
+            <img src="/uploads/avatars/default.png" alt="Avatar" id="chat-avatar" class="avatar">
+            <div>
+                <p class="chat-username" id="chat-username">Utilisateur</p>
+                <p class="chat-status" id="chat-status">Hors ligne</p>
+            </div>
+        </div>
+
+        <button class="icon-btn" id="chat-menu-btn">
+            <i class="fas fa-ellipsis-v"></i>
+        </button>
+
+        <!-- Menu popup des options de fichiers -->
+        <div id="file-options" style="
+            display: none;
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px;
+            z-index: 1000;
+        ">
+            <button class="popup-option" data-type="image"><i class="fas fa-image"></i> Image</button>
+            <button class="popup-option" data-type="audio"><i class="fas fa-microphone"></i> Audio</button>
+            <button class="popup-option" data-type="video"><i class="fas fa-video"></i> Vidéo</button>
+        </div>
+    </header>
+
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="typing-indicator" id="typing-indicator" style="display: none;">
+        <span></span> est en train d'écrire...
+    </div>
+
+    <div class="chat-input" style="position: relative;">
+        <input type="text" id="message-input" placeholder="Tapez votre message...">
+        <button class="btn btn-primary btn-send" id="send-btn">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <!-- Input file caché -->
+    <input type="file" id="file-input" style="display: none;">
+</div>
+
+<!-- JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const menuBtn = document.getElementById('chat-menu-btn'); // bouton "..."
+    const fileOptions = document.getElementById('file-options'); // menu popup
+    const fileInput = document.getElementById('file-input');
+
+    if (!menuBtn || !fileOptions || !fileInput) return;
+
+    // Ouvre / ferme le menu au clic
+    menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileOptions.style.display = fileOptions.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // Clic en dehors du menu ferme le popup
+    document.addEventListener('click', (e) => {
+        if (!fileOptions.contains(e.target) && !menuBtn.contains(e.target)) {
+            fileOptions.style.display = 'none';
+        }
+    });
+
+    // Choisir un type de fichier
+    document.querySelectorAll('.popup-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const type = btn.dataset.type;
+            fileInput.accept = {
+                image: 'image/*',
+                audio: 'audio/*',
+                video: 'video/*'
+            }[type] || '*/*';
+            fileInput.click();
+            fileOptions.style.display = 'none';
+        });
+    });
+
+    // Envoi du fichier sélectionné (exemple simple)
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        console.log('Fichier sélectionné:', file);
+        // Ici tu peux faire l'upload via fetch ou socket.io
+        e.target.value = ''; // reset input
+    });
+});
+</script>
+
+
+    <!-- Modal pour sélectionner un contact -->
+    <div id="contacts-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouvelle conversation</h3>
+                <button class="icon-btn close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="search-contacts" placeholder="Rechercher un contact...">
+                <div id="contacts-list" class="contacts-list">
+                    <!-- Les contacts seront ajoutés dynamiquement -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Aide -->
+<div id="help-page" class="page">
+    <header class="main-header">
+        <button class="icon-btn" id="help-back-btn"><i class="fas fa-arrow-left"></i></button>
+        <h2>Aide</h2>
+    </header>
+    <div class="page-content">
+        <p>Bienvenue dans la page d'aide. Ici, vous pouvez trouver des instructions et FAQ.</p>
+        <ul>
+            <li>Comment démarrer une conversation</li>
+            <li>Comment envoyer un fichier</li>
+            <li>Paramètres du compte</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Page Réglages -->
+<div id="settings-page" class="page">
+    <header class="main-header">
+        <button class="icon-btn" id="settings-back-btn"><i class="fas fa-arrow-left"></i></button>
+        <h2>Réglages</h2>
+    </header>
+    <div class="page-content">
+        <p>Paramètres de l'application :</p>
+        <ul>
+            <li>Changer le mot de passe</li>
+            <li>Gérer les notifications</li>
+            <li>Préférences de thème</li>
+        </ul>
+    </div>
+</div>
+
+
+    <!-- Popup pour les options de fichiers -->
+    
+
+    <!-- Toast notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <script src="/js/app.js"></script>
+
+    
+
+
+
+    
+</body>
+</html>

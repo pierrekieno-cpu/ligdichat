@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ligdichat Icons Generator</title>
+</head>
+<body>
+    <canvas id="canvas192" width="192" height="192"></canvas>
+    <canvas id="canvas512" width="512" height="512"></canvas>
+
+    <script>
+        // Fonction pour dessiner l'icône
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            
+            // Fond gradient jaune/orange
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#FDB813');
+            gradient.addColorStop(1, '#FF9800');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Dessiner un logo chat simple
+            ctx.fillStyle = '#1A1A1A';
+            ctx.font = `bold ${size * 0.6}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('L', size / 2, size / 2);
+        }
+
+        // Générer les icônes
+        drawIcon(document.getElementById('canvas192'), 192);
+        drawIcon(document.getElementById('canvas512'), 512);
+
+        // Instructions pour télécharger
+        console.log('Clic droit sur chaque canvas et "Enregistrer l\'image sous..."');
+        console.log('Sauvegarder comme icon-192.png et icon-512.png');
+    </script>
+</body>
+</html>
